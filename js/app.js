@@ -1110,11 +1110,11 @@ class DealHubUI {
 
         <!-- PRODUCT MEDIA / HERO IMAGE -->
         <div class="px-4 sm:px-6">
-          <div class="relative w-full aspect-[4/3] rounded-lg overflow-hidden bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/50 product-image-container group cursor-pointer" onclick="window.dealHubApp.openLightbox('${deal.id}')">
+          <div class="relative w-full max-w-[440px] mx-auto aspect-[4/5] flex items-center justify-center overflow-hidden rounded-lg bg-neutral-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/50 product-image-container group cursor-pointer" onclick="window.dealHubApp.openLightbox('${deal.id}')">
             <img 
               src="${deal.imageUrl}" 
               alt="${deal.title}" 
-              class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
+              class="max-h-full max-w-full w-auto h-auto object-contain rounded-lg group-hover:scale-105 transition-transform duration-300"
               loading="lazy"
               onerror="if(!this.dataset.fb){this.dataset.fb='1'; const u=this.getAttribute('src'); if(u&&u.startsWith('/image/'))this.src='/public'+u;}"
             />
