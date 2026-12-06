@@ -1109,26 +1109,28 @@ class DealHubUI {
         </div>
 
         <!-- PRODUCT MEDIA / HERO IMAGE -->
-        <div class="relative mx-4 sm:mx-6 h-64 sm:h-80 rounded-xl overflow-hidden bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/50 product-image-container group cursor-pointer flex items-center justify-center p-3 sm:p-4" onclick="window.dealHubApp.openLightbox('${deal.id}')">
-          <img 
-            src="${deal.imageUrl}" 
-            alt="${deal.title}" 
-            class="max-h-full max-w-full w-auto h-auto object-contain rounded-lg mx-auto group-hover:scale-105 transition-transform duration-300 drop-shadow-xs"
-            loading="lazy"
-            onerror="if(!this.dataset.fb){this.dataset.fb='1'; const u=this.getAttribute('src'); if(u&&u.startsWith('/image/'))this.src='/public'+u;}"
-          />
-          <!-- Discount badge overlay -->
-          ${hasDiscount ? `
-            <div class="absolute top-3 left-3 bg-rose-600 text-white font-extrabold text-xs px-2.5 py-1 rounded-lg shadow-md flex items-center gap-1 z-10">
-              <span>-${discountPercent}%</span>
-              <span class="text-[10px] font-medium opacity-90">OFF</span>
-            </div>
-          ` : ''}
+        <div class="px-4 sm:px-6">
+          <div class="relative w-full aspect-[4/3] rounded-lg overflow-hidden bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/50 product-image-container group cursor-pointer" onclick="window.dealHubApp.openLightbox('${deal.id}')">
+            <img 
+              src="${deal.imageUrl}" 
+              alt="${deal.title}" 
+              class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
+              loading="lazy"
+              onerror="if(!this.dataset.fb){this.dataset.fb='1'; const u=this.getAttribute('src'); if(u&&u.startsWith('/image/'))this.src='/public'+u;}"
+            />
+            <!-- Discount badge overlay -->
+            ${hasDiscount ? `
+              <div class="absolute top-3 left-3 bg-rose-600 text-white font-extrabold text-xs px-2.5 py-1 rounded-lg shadow-md flex items-center gap-1 z-10">
+                <span>-${discountPercent}%</span>
+                <span class="text-[10px] font-medium opacity-90">OFF</span>
+              </div>
+            ` : ''}
 
-          <!-- Zoom pill badge -->
-          <div class="absolute bottom-3 right-3 bg-slate-900/75 backdrop-blur-md text-white text-[11px] font-medium px-2.5 py-1 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1.5 pointer-events-none z-10">
-            <i data-lucide="maximize-2" class="w-3 h-3"></i>
-            <span>Click to Zoom</span>
+            <!-- Zoom pill badge -->
+            <div class="absolute bottom-3 right-3 bg-slate-900/75 backdrop-blur-md text-white text-[11px] font-medium px-2.5 py-1 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1.5 pointer-events-none z-10">
+              <i data-lucide="maximize-2" class="w-3 h-3"></i>
+              <span>Click to Zoom</span>
+            </div>
           </div>
         </div>
 
