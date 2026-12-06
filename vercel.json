@@ -1,5 +1,11 @@
 {
   "outputDirectory": ".",
   "buildCommand": "",
-  "installCommand": ""
+  "installCommand": "",
+  "rewrites": [
+    {
+      "source": "/image/:path*",
+      "destination": "/public/image/:path*"
+    }
+  ]
 }

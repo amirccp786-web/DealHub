@@ -881,7 +881,7 @@ class DealHubUI {
         "item": {
           "@type": "Product",
           "name": deal.title,
-          "image": [deal.imageUrl],
+          "image": [deal.imageUrl && deal.imageUrl.startsWith('/') ? `https://dealhubstore.vercel.app${deal.imageUrl}` : deal.imageUrl],
           "description": deal.reviewText,
           "category": deal.category,
           "offers": {
@@ -1113,8 +1113,9 @@ class DealHubUI {
           <img 
             src="${deal.imageUrl}" 
             alt="${deal.title}" 
-            class="max-h-full max-w-full w-auto h-auto object-contain mx-auto group-hover:scale-105 transition-transform duration-300 drop-shadow-xs"
+            class="max-h-full max-w-full w-auto h-auto object-contain rounded-lg mx-auto group-hover:scale-105 transition-transform duration-300 drop-shadow-xs"
             loading="lazy"
+            onerror="if(!this.dataset.fb){this.dataset.fb='1'; const u=this.getAttribute('src'); if(u&&u.startsWith('/image/'))this.src='/public'+u;}"
           />
           <!-- Discount badge overlay -->
           ${hasDiscount ? `
@@ -1451,6 +1452,14 @@ class DealHubUI {
     const localizedLink = this.store.formatAffiliateLink(deal.affiliateLink, trackingTag, this.store.currentRegion);
     const convertedPrice = (deal.price && deal.price > 0) ? (deal.price * (market.rate || 1.0)) : null;
 
+    this.lightboxImg.dataset.fb = '';
+    this.lightboxImg.onerror = function() {
+      if (!this.dataset.fb) {
+        this.dataset.fb = '1';
+        const u = this.getAttribute('src');
+        if (u && u.startsWith('/image/')) this.src = '/public' + u;
+      }
+    };
     this.lightboxImg.src = deal.imageUrl;
     this.lightboxTitle.textContent = deal.title;
     this.lightboxLink.href = localizedLink;
