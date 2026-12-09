@@ -1149,7 +1149,7 @@ class DealHubUI {
               </div>
 
               <!-- Deal Options Line -->
-              <p class="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <p class="text-sm font-semibold text-amber-600 dark:text-amber-400">
                 See Latest Deal &amp; Color Options
               </p>
             </div>
