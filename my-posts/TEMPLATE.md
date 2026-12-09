@@ -4,10 +4,8 @@
 
 Title: (Product name exactly as on Amazon)
 Category: (Choose one: home-kitchen / health-care / womens-fashion / mens-fashion / girls-fashion / boys-fashion / electronic)
-Price: (Current sale price, e.g. 89.99)
-Original Price: (Original price before discount, e.g. 129.99 — leave blank if no discount)
 Amazon Link: (Full Amazon product URL)
-Image URL: (Product image URL — leave blank if you don't have one)
+Image: (Local image path, e.g. public/image/post 49.jpg)
 Tag: (Choose one: Top Pick / Best Value / Hot Deal / Trending / Editor's Choice)
 Rating: (Choose one: 5.0 / 4.8 / 4.7 / 4.6 / 4.5 / 4.3)
 Prime: (yes or no)

@@ -14,7 +14,7 @@ class DealStore {
     this.deals = this.loadDeals();
     this.currentCategory = 'all';
     this.searchQuery = '';
-    this.currentFilter = 'all'; // all, prime, under25, trending
+    this.currentFilter = 'all'; // all, prime, top, trending
     this.currentRegion = localStorage.getItem(this.REGION_KEY) || 'US';
     this.theme = localStorage.getItem(this.THEME_KEY) || 'light';
   }
@@ -109,7 +109,7 @@ class DealStore {
 
     // 4. Merge default posts from js/data.js (deal-1 through deal-48):
     // Always load all default posts from data.js, incorporating any new posts (e.g. deal-28..deal-48)
-    // and updated text/prices/links, while preserving user interactions (likes, hasLiked, custom comments).
+    // and updated text/links/images, while preserving user interactions (likes, hasLiked, custom comments).
     const mergedDefaultDeals = defaultDeals.map(defDeal => {
       const cached = cachedDefaultDealsMap.get(defDeal.id);
       if (!cached) {
@@ -202,8 +202,6 @@ class DealStore {
       author: authorProfile,
       title: dealData.title.trim(),
       category: dealData.category,
-      price: parseFloat(dealData.price) || 0,
-      originalPrice: parseFloat(dealData.originalPrice) || 0,
       rating: parseFloat(dealData.rating) || 5.0,
       reviewsCount: Math.floor(Math.random() * 4000) + 120,
       prime: dealData.prime !== false,
@@ -362,7 +360,7 @@ class DealStore {
       }
       // Sub-filter chips
       if (this.currentFilter === 'prime' && !deal.prime) return false;
-      if (this.currentFilter === 'under25' && deal.price > 25) return false;
+      if (this.currentFilter === 'top' && deal.tag !== 'Top Pick') return false;
       if (this.currentFilter === 'trending' && deal.tag !== 'Trending' && deal.tag !== 'Hot Deal') return false;
 
       return true;
@@ -731,7 +729,7 @@ class DealHubUI {
     const filterChips = [
       { id: 'all', label: 'All Items' },
       { id: 'prime', label: '⚡ Prime Eligible' },
-      { id: 'under25', label: '🏷️ Under $25' },
+      { id: 'top', label: '⭐ Top Picks' },
       { id: 'trending', label: '🔥 Trending Only' }
     ];
 
@@ -886,8 +884,6 @@ class DealHubUI {
           "category": deal.category,
           "offers": {
             "@type": "Offer",
-            "price": deal.price > 0 ? (deal.price * (currentMarket.rate || 1.0)).toFixed(2) : "0.00",
-            "priceCurrency": currentMarket.currency === '£' ? 'GBP' : currentMarket.currency === '€' ? 'EUR' : currentMarket.currency === '₹' ? 'INR' : currentMarket.currency === 'AED' ? 'AED' : currentMarket.currency === 'C$' ? 'CAD' : currentMarket.currency === 'A$' ? 'AUD' : currentMarket.currency === 'zł' ? 'PLN' : currentMarket.currency === 'kr' ? 'SEK' : 'USD',
             "availability": "https://schema.org/InStock",
             "url": this.store.formatAffiliateLink(deal.affiliateLink, deal.author?.handle?.includes('fatima') ? 'fatimasstudios-20' : 'yahyaamir786-20', this.store.currentRegion)
           },
@@ -976,17 +972,8 @@ class DealHubUI {
     const market = window.AMAZON_MARKETPLACES?.[this.store.currentRegion] || { name: 'United States', domain: 'amazon.com', currency: '$', rate: 1.0, flag: '🇺🇸' };
     const trackingTag = deal.author?.handle?.includes('fatima') ? 'fatimasstudios-20' : 'yahyaamir786-20';
     const localizedLink = this.store.formatAffiliateLink(deal.affiliateLink, trackingTag, this.store.currentRegion);
-
-    const convertedPrice = (deal.price && deal.price > 0) ? (deal.price * (market.rate || 1.0)) : null;
-    const convertedOriginalPrice = (deal.originalPrice && deal.originalPrice > 0) ? (deal.originalPrice * (market.rate || 1.0)) : null;
-
-    const hasDiscount = convertedOriginalPrice && convertedPrice && convertedOriginalPrice > convertedPrice;
-    const discountPercent = hasDiscount 
-      ? Math.round(((convertedOriginalPrice - convertedPrice) / convertedOriginalPrice) * 100) 
-      : 0;
-    const savingsAmount = hasDiscount 
-      ? (convertedOriginalPrice - convertedPrice).toFixed(2) 
-      : 0;
+    const reviewsCount = Number.isFinite(Number(deal.reviewsCount)) ? Number(deal.reviewsCount) : 0;
+    const ratingValue = Number.isFinite(Number(deal.rating)) ? Number(deal.rating) : 4.5;
 
     // Tag styling
     let tagBg = 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-800';
@@ -1118,14 +1105,6 @@ class DealHubUI {
               loading="lazy"
               onerror="if(!this.dataset.fb){this.dataset.fb='1'; const u=this.getAttribute('src'); if(u&&u.startsWith('/image/'))this.src='/public'+u;}"
             />
-            <!-- Discount badge overlay -->
-            ${hasDiscount ? `
-              <div class="absolute top-3 left-3 bg-rose-600 text-white font-extrabold text-xs px-2.5 py-1 rounded-lg shadow-md flex items-center gap-1 z-10">
-                <span>-${discountPercent}%</span>
-                <span class="text-[10px] font-medium opacity-90">OFF</span>
-              </div>
-            ` : ''}
-
             <!-- Zoom pill badge -->
             <div class="absolute bottom-3 right-3 bg-slate-900/75 backdrop-blur-md text-white text-[11px] font-medium px-2.5 py-1 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1.5 pointer-events-none z-10">
               <i data-lucide="maximize-2" class="w-3 h-3"></i>
@@ -1151,13 +1130,13 @@ class DealHubUI {
               </a>
 
               <!-- Rating & Prime -->
-              <div class="flex flex-wrap items-center gap-3 text-xs mb-2">
+              <div class="flex flex-wrap items-center gap-3 text-xs mb-1.5">
                 <div class="flex items-center text-amber-500 font-semibold gap-1">
                   <div class="flex text-amber-400">
-                    ${this.renderStars(deal.rating)}
+                    ${this.renderStars(ratingValue)}
                   </div>
-                  <span class="text-slate-700 dark:text-slate-300 ml-1 font-bold">${deal.rating}</span>
-                  <span class="text-slate-400">(${deal.reviewsCount.toLocaleString()})</span>
+                  <span class="text-slate-700 dark:text-slate-300 ml-1 font-bold">${ratingValue}</span>
+                  <span class="text-slate-400">(${reviewsCount.toLocaleString()})</span>
                 </div>
 
                 ${deal.prime ? `
@@ -1169,27 +1148,10 @@ class DealHubUI {
                 ` : ''}
               </div>
 
-              <!-- Price Box -->
-              <div class="flex items-baseline gap-2">
-                ${convertedPrice && convertedPrice > 0 ? `
-                  <span class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-                    ${market.currency}${convertedPrice.toFixed(2)}
-                  </span>
-                  ${hasDiscount ? `
-                    <span class="text-sm text-slate-400 line-through">
-                      ${market.currency}${convertedOriginalPrice.toFixed(2)}
-                    </span>
-                    <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                      (Save ${market.currency}${savingsAmount})
-                    </span>
-                  ` : ''}
-                ` : `
-                  <span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 dark:text-amber-400 bg-amber-100/80 dark:bg-amber-950/50 px-3 py-1.5 rounded-lg border border-amber-300 dark:border-amber-800">
-                    <i data-lucide="tag" class="w-3.5 h-3.5"></i>
-                    Check Price on Amazon (${market.domain})
-                  </span>
-                `}
-              </div>
+              <!-- Deal Options Line -->
+              <p class="text-xs font-medium text-slate-500 dark:text-slate-400">
+                See Latest Deal &amp; Color Options
+              </p>
             </div>
 
             <!-- Right High-Visibility Conversion CTA -->
@@ -1207,9 +1169,6 @@ class DealHubUI {
                 ${market.flag} Amazon ${market.name} · Fast Prime Checkout
               </span>
             </div>
-
-          </div>
-        </div>
 
           </div>
         </div>
@@ -1452,7 +1411,6 @@ class DealHubUI {
     const market = window.AMAZON_MARKETPLACES?.[this.store.currentRegion] || { name: 'United States', domain: 'amazon.com', currency: '$', rate: 1.0, flag: '🇺🇸' };
     const trackingTag = deal.author?.handle?.includes('fatima') ? 'fatimasstudios-20' : 'yahyaamir786-20';
     const localizedLink = this.store.formatAffiliateLink(deal.affiliateLink, trackingTag, this.store.currentRegion);
-    const convertedPrice = (deal.price && deal.price > 0) ? (deal.price * (market.rate || 1.0)) : null;
 
     this.lightboxImg.dataset.fb = '';
     this.lightboxImg.onerror = function() {
@@ -1466,9 +1424,9 @@ class DealHubUI {
     this.lightboxTitle.textContent = deal.title;
     this.lightboxLink.href = localizedLink;
     this.lightboxLink.innerHTML = `<span>Check Price on Amazon (${market.domain})</span> <i data-lucide="external-link" class="w-4 h-4 ml-1"></i>`;
-    this.lightboxPrice.textContent = (convertedPrice && convertedPrice > 0) 
-      ? `${market.currency}${convertedPrice.toFixed(2)}` 
-      : `Check on Amazon (${market.domain})`;
+    if (this.lightboxPrice) {
+      this.lightboxPrice.textContent = 'See Latest Deal & Color Options';
+    }
 
     this.lightboxModal.classList.remove('hidden');
     document.body.classList.add('overflow-hidden');
