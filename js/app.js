@@ -14,7 +14,8 @@ class DealStore {
     this.deals = this.loadDeals();
     this.currentCategory = 'all';
     this.searchQuery = '';
-    this.currentFilter = 'all'; // all, prime, top, trending
+    this.currentFilter = 'all'; // all, prime, brand-deals
+    this.currentSort = 'featured'; // featured, newest
     this.currentRegion = localStorage.getItem(this.REGION_KEY) || 'US';
     this.theme = localStorage.getItem(this.THEME_KEY) || 'light';
   }
@@ -207,6 +208,7 @@ class DealStore {
       prime: dealData.prime !== false,
       tag: dealData.tag || 'Top Pick',
       imageUrl: (dealData.imageUrl && dealData.imageUrl.trim()) || 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=800&auto=format&fit=crop&q=80',
+      isPromotion: Boolean(dealData.isPromotion),
       affiliateLink: this.formatAffiliateLink(dealData.affiliateLink, dealData.trackingTag),
       reviewText: (dealData.reviewText && dealData.reviewText.trim()) || 'Curated recommendation — verified product quality and buyer reviews on Amazon.',
       timestamp: 'Just now',
@@ -341,8 +343,23 @@ class DealStore {
     }
   }
 
+  getDealAgeMinutes(deal) {
+    const ts = (deal?.timestamp || '').toLowerCase().trim();
+    if (!ts || ts === 'just now') return 0;
+    const match = ts.match(/^(\d+)\s+(min|minute|hour|day|week|month)/);
+    if (!match) return Number.MAX_SAFE_INTEGER;
+    const val = parseInt(match[1], 10);
+    const unit = match[2];
+    if (unit.startsWith('min')) return val;
+    if (unit.startsWith('hour')) return val * 60;
+    if (unit.startsWith('day')) return val * 1440;
+    if (unit.startsWith('week')) return val * 10080;
+    if (unit.startsWith('month')) return val * 43200;
+    return Number.MAX_SAFE_INTEGER;
+  }
+
   getFilteredDeals() {
-    return this.deals.filter(deal => {
+    const filtered = this.deals.filter(deal => {
       // Category filter
       if (this.currentCategory !== 'all' && deal.category !== this.currentCategory) {
         return false;
@@ -350,21 +367,36 @@ class DealStore {
       // Search query filter
       if (this.searchQuery) {
         const query = this.searchQuery.toLowerCase();
-        const matchesTitle = deal.title.toLowerCase().includes(query);
-        const matchesReview = deal.reviewText.toLowerCase().includes(query);
+        const matchesTitle = (deal.title || '').toLowerCase().includes(query);
+        const matchesReview = (deal.reviewText || '').toLowerCase().includes(query);
         const matchesTag = deal.tag && deal.tag.toLowerCase().includes(query);
-        const matchesCat = deal.category.toLowerCase().includes(query);
+        const matchesCat = (deal.category || '').toLowerCase().includes(query);
         if (!matchesTitle && !matchesReview && !matchesTag && !matchesCat) {
           return false;
         }
       }
       // Sub-filter chips
       if (this.currentFilter === 'prime' && !deal.prime) return false;
-      if (this.currentFilter === 'top' && deal.tag !== 'Top Pick') return false;
-      if (this.currentFilter === 'trending' && deal.tag !== 'Trending' && deal.tag !== 'Hot Deal') return false;
+      if (this.currentFilter === 'brand-deals' && deal.isPromotion !== true) return false;
 
       return true;
     });
+
+    const indexed = filtered.map((deal, idx) => ({ deal, idx }));
+    if (this.currentSort === 'newest') {
+      indexed.sort((a, b) => {
+        const ageDiff = this.getDealAgeMinutes(a.deal) - this.getDealAgeMinutes(b.deal);
+        return ageDiff !== 0 ? ageDiff : a.idx - b.idx;
+      });
+    } else {
+      // Featured: isPromotion === true items first, keeping feed order within each group
+      indexed.sort((a, b) => {
+        const promoDiff = (b.deal.isPromotion === true ? 1 : 0) - (a.deal.isPromotion === true ? 1 : 0);
+        return promoDiff !== 0 ? promoDiff : a.idx - b.idx;
+      });
+    }
+
+    return indexed.map(entry => entry.deal);
   }
 }
 
@@ -419,6 +451,7 @@ class DealHubUI {
     this.bindElements();
     this.renderCategoryNav();
     this.renderHeroBanner();
+    this.renderSortControls();
     this.renderFeed();
     this.bindEvents();
   }
@@ -464,6 +497,8 @@ class DealHubUI {
     this.mobileSearchInput = document.getElementById('mobile-search-input');
     this.clearSearchBtn = document.getElementById('clear-search-btn');
     this.dealsCountBadge = document.getElementById('deals-count-badge');
+    this.sortFeaturedBtn = document.getElementById('feed-sort-featured');
+    this.sortNewestBtn = document.getElementById('feed-sort-newest');
     
     // Lightbox Modal
     this.lightboxModal = document.getElementById('lightbox-modal');
@@ -718,6 +753,25 @@ class DealHubUI {
     this.renderFeed();
   }
 
+  setSort(sortName) {
+    this.store.currentSort = sortName === 'newest' ? 'newest' : 'featured';
+    this.renderSortControls();
+    this.renderFeed();
+  }
+
+  renderSortControls() {
+    const activeClasses = 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs';
+    const inactiveClasses = 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+    const applyState = (btn, isActive) => {
+      if (!btn) return;
+      btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      activeClasses.split(' ').forEach(c => btn.classList.toggle(c, isActive));
+      inactiveClasses.split(' ').forEach(c => btn.classList.toggle(c, !isActive));
+    };
+    applyState(this.sortFeaturedBtn, this.store.currentSort === 'featured');
+    applyState(this.sortNewestBtn, this.store.currentSort === 'newest');
+  }
+
   renderHeroBanner() {
     if (!this.heroSection) return;
     const catId = this.store.currentCategory;
@@ -729,8 +783,7 @@ class DealHubUI {
     const filterChips = [
       { id: 'all', label: 'All Items' },
       { id: 'prime', label: '⚡ Prime Eligible' },
-      { id: 'top', label: '⭐ Top Picks' },
-      { id: 'trending', label: '🔥 Trending Only' }
+      { id: 'brand-deals', label: '✨ Brand Deals' }
     ];
 
     const currentMarket = window.AMAZON_MARKETPLACES?.[this.store.currentRegion] || { name: 'United States', flag: '🇺🇸', domain: 'amazon.com' };
@@ -936,7 +989,9 @@ class DealHubUI {
           <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto mb-5">
             ${this.store.searchQuery 
               ? `No deals match your search for "${this.store.searchQuery}". Try different keywords or clear your query.` 
-              : 'There are no deals matching the selected category and filter.'}
+              : (this.store.currentFilter === 'brand-deals'
+                  ? 'No Brand Partner deals match the current category right now.'
+                  : 'There are no deals matching the selected category and filter.')}
           </p>
           <button 
             type="button" 
@@ -960,11 +1015,13 @@ class DealHubUI {
     this.store.searchQuery = '';
     this.store.currentCategory = 'all';
     this.store.currentFilter = 'all';
+    this.store.currentSort = 'featured';
     if (this.searchInput) this.searchInput.value = '';
     if (this.mobileSearchInput) this.mobileSearchInput.value = '';
     if (this.clearSearchBtn) this.clearSearchBtn.classList.add('hidden');
     this.renderCategoryNav();
     this.renderHeroBanner();
+    this.renderSortControls();
     this.renderFeed();
   }
 
@@ -974,6 +1031,9 @@ class DealHubUI {
     const localizedLink = this.store.formatAffiliateLink(deal.affiliateLink, trackingTag, this.store.currentRegion);
     const reviewsCount = Number.isFinite(Number(deal.reviewsCount)) ? Number(deal.reviewsCount) : 0;
     const ratingValue = Number.isFinite(Number(deal.rating)) ? Number(deal.rating) : 4.5;
+    const isPromo = deal.isPromotion === true;
+    const ctaRel = isPromo ? 'nofollow sponsored noopener' : 'noopener sponsored';
+    const ctaText = isPromo ? 'Check Price on Amazon (paid link)' : 'Check Price on Amazon';
 
     // Tag styling
     let tagBg = 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-800';
@@ -1105,6 +1165,12 @@ class DealHubUI {
               loading="lazy"
               onerror="if(!this.dataset.fb){this.dataset.fb='1'; const u=this.getAttribute('src'); if(u&&u.startsWith('/image/'))this.src='/public'+u;}"
             />
+            ${isPromo ? `
+              <!-- Brand Partner pill badge -->
+              <span class="absolute top-3 right-3 inline-flex items-center px-2.5 py-0.5 rounded-full bg-slate-900/80 dark:bg-slate-950/85 backdrop-blur-md text-white/95 text-[10px] font-semibold tracking-wide border border-white/15 shadow-sm pointer-events-none z-10">
+                Brand Partner
+              </span>
+            ` : ''}
             <!-- Zoom pill badge -->
             <div class="absolute bottom-3 right-3 bg-slate-900/75 backdrop-blur-md text-white text-[11px] font-medium px-2.5 py-1 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1.5 pointer-events-none z-10">
               <i data-lucide="maximize-2" class="w-3 h-3"></i>
@@ -1122,7 +1188,7 @@ class DealHubUI {
               <a 
                 href="${localizedLink}" 
                 target="_blank" 
-                rel="noopener sponsored"
+                rel="${ctaRel}"
                 class="block text-base font-bold text-slate-900 dark:text-slate-100 hover:text-blue-600 dark:hover:text-blue-400 transition-colors line-clamp-2 mb-1.5"
                 title="${deal.title}"
               >
@@ -1159,10 +1225,10 @@ class DealHubUI {
               <a 
                 href="${localizedLink}" 
                 target="_blank" 
-                rel="noopener sponsored"
+                rel="${ctaRel}"
                 class="inline-flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 active:scale-95 text-slate-950 font-extrabold text-sm rounded-xl shadow-md hover:shadow-lg transition-all duration-150 group border border-amber-400"
               >
-                <span>Check Price on Amazon</span>
+                <span>${ctaText}</span>
                 <i data-lucide="external-link" class="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"></i>
               </a>
               <span class="text-[11px] text-center md:text-right text-slate-400 dark:text-slate-500 font-medium">
@@ -1411,6 +1477,7 @@ class DealHubUI {
     const market = window.AMAZON_MARKETPLACES?.[this.store.currentRegion] || { name: 'United States', domain: 'amazon.com', currency: '$', rate: 1.0, flag: '🇺🇸' };
     const trackingTag = deal.author?.handle?.includes('fatima') ? 'fatimasstudios-20' : 'yahyaamir786-20';
     const localizedLink = this.store.formatAffiliateLink(deal.affiliateLink, trackingTag, this.store.currentRegion);
+    const isPromo = deal.isPromotion === true;
 
     this.lightboxImg.dataset.fb = '';
     this.lightboxImg.onerror = function() {
@@ -1423,7 +1490,10 @@ class DealHubUI {
     this.lightboxImg.src = deal.imageUrl;
     this.lightboxTitle.textContent = deal.title;
     this.lightboxLink.href = localizedLink;
-    this.lightboxLink.innerHTML = `<span>Check Price on Amazon (${market.domain})</span> <i data-lucide="external-link" class="w-4 h-4 ml-1"></i>`;
+    this.lightboxLink.rel = isPromo ? 'nofollow sponsored noopener' : 'noopener sponsored';
+    this.lightboxLink.innerHTML = isPromo
+      ? `<span>Check Price on Amazon (paid link)</span> <i data-lucide="external-link" class="w-4 h-4 ml-1"></i>`
+      : `<span>Check Price on Amazon (${market.domain})</span> <i data-lucide="external-link" class="w-4 h-4 ml-1"></i>`;
     if (this.lightboxPrice) {
       this.lightboxPrice.textContent = 'See Latest Deal & Color Options';
     }

@@ -284,10 +284,10 @@ const HERO_CONFIG = {
   },
   'electronic': {
     title: 'Audio, Smart Home & Productivity Tech',
-    subtitle: 'Flagship ANC headphones, ultra-compact gallium-nitride chargers, and ergonomic desk gear at all-time low prices.',
-    badge: '⚡ Tech Value Drops',
+    subtitle: 'Flagship ANC headphones, ultra-compact gallium-nitride chargers, and ergonomic desk gear tested for standout value.',
+    badge: '⚡ Tech Value Picks',
     gradient: 'from-blue-600 via-cyan-600 to-teal-500',
-    stats: '22 Active Deals · Lowest 30-Day Prices'
+    stats: '12+ Active Deals · Curated Tech Gear'
   }
 };
 
