@@ -5,11 +5,13 @@
   "description": "DealHub - Curated Amazon Deals & Affiliate Web Application",
   "scripts": {
     "dev": "vite --host --port 3000",
-    "build": "vite build && node -e \"const fs=require('fs'); fs.cpSync('js', 'dist/js', {recursive:true});\"",
+    "build:css": "npx @tailwindcss/cli -i ./css/input.css -o ./css/tailwind.css --minify",
+    "build": "npm run build:css && vite build && node -e \"const fs=require('fs'); fs.cpSync('js', 'dist/js', {recursive:true}); fs.cpSync('css', 'dist/css', {recursive:true});\"",
     "preview": "vite preview"
   },
   "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5",
     "vite": "^6.2.0"
   }
 }
-

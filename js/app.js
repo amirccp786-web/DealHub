@@ -4,6 +4,53 @@
  */
 
 // -------------------------------------------------------------
+// 0. INLINE LIGHTWEIGHT SVG ICONS & HTML ESCAPING
+// -------------------------------------------------------------
+const ICON_PATHS = {
+  'sparkles': '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/>',
+  'sparkle': '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>',
+  'laptop': '<path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/>',
+  'utensils': '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+  'heart-pulse': '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>',
+  'shirt': '<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
+  'watch': '<circle cx="12" cy="12" r="6"/><polyline points="12 10 12 12 13 13"/><path d="m16.13 7.66-.81-4.05a2 2 0 0 0-2-1.61h-2.68a2 2 0 0 0-2 1.61l-.78 4.05"/><path d="m7.88 16.36.8 4a2 2 0 0 0 2 1.61h2.72a2 2 0 0 0 2-1.61l.81-4.05"/>',
+  'compass': '<path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/><circle cx="12" cy="12" r="10"/>',
+  'tag': '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>',
+  'more-horizontal': '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+  'copy': '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  'share-2': '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>',
+  'maximize-2': '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/>',
+  'external-link': '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  'heart': '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+  'message-circle': '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+  'share': '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/>',
+  'send': '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+  'check': '<path d="M20 6 9 17l-5-5"/>',
+  'search-x': '<path d="m13.5 8.5-5 5"/><path d="m8.5 8.5 5 5"/><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  'rotate-ccw': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  'alert-circle': '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
+  'check-circle': '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  'info': '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  'sun': '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+  'moon': '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'
+};
+
+function renderIcon(name, className = 'w-4 h-4') {
+  const paths = ICON_PATHS[name] || ICON_PATHS['tag'];
+  return `<svg aria-hidden="true" class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+// -------------------------------------------------------------
 // 1. STATE & STORAGE MANAGEMENT
 // -------------------------------------------------------------
 class DealStore {
@@ -12,8 +59,13 @@ class DealStore {
     this.THEME_KEY = 'dealhub_theme';
     this.REGION_KEY = 'dealhub_region';
     this.deals = this.loadDeals();
-    this.currentCategory = 'all';
-    this.searchQuery = '';
+    const params = typeof window !== 'undefined' && window.location && window.location.search
+      ? new URLSearchParams(window.location.search)
+      : new URLSearchParams();
+    const urlCat = params.get('category');
+    const validCat = typeof CATEGORIES !== 'undefined' && CATEGORIES.some(c => c.id === urlCat) ? urlCat : 'all';
+    this.currentCategory = validCat;
+    this.searchQuery = (params.get('q') || '').trim();
     this.currentFilter = 'all'; // all, prime, brand-deals
     this.currentSort = 'featured'; // featured, newest
     this.currentRegion = localStorage.getItem(this.REGION_KEY) || 'US';
@@ -153,14 +205,21 @@ class DealStore {
     const userPosts = Array.from(userDealsMap.values());
     const finalDeals = [...userPosts, ...mergedDefaultDeals];
 
-    // 6. Sync back to current key and backup
-    try {
-      localStorage.setItem(this.STORAGE_KEY, JSON.stringify(finalDeals));
-      if (userPosts.length > 0) {
-        localStorage.setItem(BACKUP_KEY, JSON.stringify(userPosts));
+    // 6. Sync back to current key and backup after initial paint to minimize main-thread TBT
+    const syncStorage = () => {
+      try {
+        localStorage.setItem(this.STORAGE_KEY, JSON.stringify(finalDeals));
+        if (userPosts.length > 0) {
+          localStorage.setItem(BACKUP_KEY, JSON.stringify(userPosts));
+        }
+      } catch (e) {
+        console.warn('[DealHub] Failed to sync merged deals to localStorage', e);
       }
-    } catch (e) {
-      console.warn('[DealHub] Failed to sync merged deals to localStorage', e);
+    };
+    if (typeof setTimeout === 'function') {
+      setTimeout(syncStorage, 25);
+    } else {
+      syncStorage();
     }
 
     console.log(`[DealHub] Auto-merged deals: ${mergedDefaultDeals.length} default posts (deal-1 to deal-${mergedDefaultDeals.length}) + ${userPosts.length} custom posts.`);
@@ -423,15 +482,14 @@ const Toast = {
 
     toast.className = `flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl ${bgClass} toast-animate text-sm font-medium border border-white/10 z-50 transition-all`;
     toast.innerHTML = `
-      <i data-lucide="${iconName}" class="w-5 h-5 flex-shrink-0"></i>
-      <span class="flex-1">${message}</span>
-      <button class="opacity-70 hover:opacity-100 transition p-1" onclick="this.parentElement.remove()">
-        <i data-lucide="x" class="w-4 h-4"></i>
+      ${renderIcon(iconName, 'w-5 h-5 flex-shrink-0')}
+      <span class="flex-1">${escapeHtml(message)}</span>
+      <button type="button" aria-label="Dismiss notification" class="opacity-80 hover:opacity-100 transition p-1" onclick="this.parentElement.remove()">
+        ${renderIcon('x', 'w-4 h-4')}
       </button>
     `;
 
     this.container.appendChild(toast);
-    if (window.lucide) window.lucide.createIcons();
 
     setTimeout(() => {
       toast.style.opacity = '0';
@@ -447,13 +505,34 @@ const Toast = {
 class DealHubUI {
   constructor(store) {
     this.store = store;
+    this._renderToken = 0;
+    this._batchTimer = null;
     this.initTheme();
     this.bindElements();
+    if (this.store.searchQuery) {
+      if (this.searchInput) this.searchInput.value = this.store.searchQuery;
+      if (this.mobileSearchInput) this.mobileSearchInput.value = this.store.searchQuery;
+      if (this.clearSearchBtn) this.clearSearchBtn.classList.remove('hidden');
+    }
     this.renderCategoryNav();
-    this.renderHeroBanner();
+    this.syncInitialHeroOrRender();
     this.renderSortControls();
     this.renderFeed();
     this.bindEvents();
+  }
+
+  syncInitialHeroOrRender() {
+    if (
+      this.heroSection &&
+      this.heroSection.children.length > 0 &&
+      this.store.currentCategory === 'all' &&
+      this.store.currentFilter === 'all' &&
+      this.store.currentRegion === 'US'
+    ) {
+      this.updateSEOMetadata('all');
+      return;
+    }
+    this.renderHeroBanner();
   }
 
   initTheme() {
@@ -482,10 +561,10 @@ class DealHubUI {
 
   updateThemeIcons() {
     const isDark = document.documentElement.classList.contains('dark');
+    const paths = ICON_PATHS[isDark ? 'sun' : 'moon'];
     document.querySelectorAll('.theme-toggle-icon').forEach(icon => {
-      icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+      icon.innerHTML = paths;
     });
-    if (window.lucide) window.lucide.createIcons();
   }
 
   bindElements() {
@@ -612,6 +691,18 @@ class DealHubUI {
 
     this.categoryNav?.addEventListener('scroll', () => this.updateScrollButtons());
     window.addEventListener('resize', () => this.updateScrollButtons());
+    window.addEventListener('popstate', () => {
+      const params = new URLSearchParams(window.location.search || '');
+      const urlCat = params.get('category');
+      const validCat = CATEGORIES.some(c => c.id === urlCat) ? urlCat : 'all';
+      this.store.currentCategory = validCat;
+      this.store.searchQuery = (params.get('q') || '').trim();
+      if (this.searchInput) this.searchInput.value = this.store.searchQuery;
+      if (this.mobileSearchInput) this.mobileSearchInput.value = this.store.searchQuery;
+      this.renderCategoryNav();
+      this.renderHeroBanner();
+      this.renderFeed();
+    });
 
     // Data Management: Export Backup
     document.getElementById('export-data-btn')?.addEventListener('click', () => {
@@ -669,48 +760,53 @@ class DealHubUI {
         const count = cat.id === 'all' 
           ? this.store.deals.length 
           : this.store.deals.filter(d => d.category === cat.id).length;
+        const href = cat.id === 'all' ? '/' : `/?category=${encodeURIComponent(cat.id)}`;
 
         if (isMobile) {
           return `
-            <button 
-              type="button"
-              onclick="window.dealHubApp.setCategory('${cat.id}')"
+            <a 
+              href="${href}"
+              data-category="${cat.id}"
+              ${isActive ? 'aria-current="page"' : ''}
+              onclick="return window.dealHubApp.handleCategoryNavClick(event, '${cat.id}')"
               class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition ${
                 isActive 
-                  ? 'bg-blue-600 text-white font-semibold shadow-sm' 
-                  : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  ? 'bg-blue-700 text-white font-semibold shadow-sm' 
+                  : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
               }"
             >
-              <div class="flex items-center gap-3">
-                <i data-lucide="${cat.icon}" class="w-4 h-4"></i>
+              <span class="flex items-center gap-3">
+                ${renderIcon(cat.icon, 'w-4 h-4')}
                 <span>${cat.name}</span>
-              </div>
-              <span class="text-xs px-2 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">
+              </span>
+              <span class="text-xs px-2 py-0.5 rounded-full ${isActive ? 'bg-white/25 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'}">
                 ${count}
               </span>
-            </button>
+            </a>
           `;
         }
 
         return `
-          <button 
-            type="button"
+          <a 
+            href="${href}"
             id="cat-tab-${cat.id}"
-            onclick="window.dealHubApp.setCategory('${cat.id}')"
-            class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 relative flex-shrink-0 ${
+            data-category="${cat.id}"
+            ${isActive ? 'aria-current="page"' : ''}
+            onclick="return window.dealHubApp.handleCategoryNavClick(event, '${cat.id}')"
+            class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors duration-150 relative flex-shrink-0 ${
               isActive 
-                ? 'bg-blue-600 text-white shadow-sm ring-2 ring-blue-500/30' 
-                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/80'
+                ? 'bg-blue-700 text-white shadow-sm ring-2 ring-blue-500/30' 
+                : 'text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/80'
             }"
           >
-            <i data-lucide="${cat.icon}" class="w-3.5 h-3.5 flex-shrink-0"></i>
+            ${renderIcon(cat.icon, 'w-3.5 h-3.5 flex-shrink-0')}
             <span>${cat.name}</span>
-            <span class="text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-              isActive ? 'bg-white/25 text-white' : 'bg-slate-200/80 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+            <span class="text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
+              isActive ? 'bg-white/25 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
             }">
               ${count}
             </span>
-          </button>
+          </a>
         `;
       }).join('');
     };
@@ -721,8 +817,33 @@ class DealHubUI {
     if (this.mobileCategoryNav) {
       this.mobileCategoryNav.innerHTML = createNavHTML(true);
     }
-    if (window.lucide) window.lucide.createIcons();
     setTimeout(() => this.updateScrollButtons(), 50);
+  }
+
+  handleCategoryNavClick(event, catId) {
+    if (event && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button === 1)) {
+      return true;
+    }
+    if (event) event.preventDefault();
+    this.setCategory(catId);
+    return false;
+  }
+
+  handleSearchSubmit(event) {
+    if (event) event.preventDefault();
+    const val = (this.searchInput?.value || this.mobileSearchInput?.value || '').trim();
+    this.store.searchQuery = val;
+    if (this.clearSearchBtn) {
+      this.clearSearchBtn.classList.toggle('hidden', !val);
+    }
+    if (typeof window !== 'undefined' && window.history?.replaceState) {
+      const url = new URL(window.location.href);
+      if (val) url.searchParams.set('q', val);
+      else url.searchParams.delete('q');
+      window.history.replaceState({}, '', url.toString());
+    }
+    this.renderFeed();
+    return false;
   }
 
   updateScrollButtons() {
@@ -737,9 +858,15 @@ class DealHubUI {
     }
   }
 
-  setCategory(catId) {
+  setCategory(catId, updateHistory = true) {
     this.store.currentCategory = catId;
     this.store.currentFilter = 'all';
+    if (updateHistory && typeof window !== 'undefined' && window.history?.pushState) {
+      const url = new URL(window.location.href);
+      if (catId === 'all') url.searchParams.delete('category');
+      else url.searchParams.set('category', catId);
+      window.history.pushState({}, '', url.toString());
+    }
     this.renderCategoryNav();
     this.renderHeroBanner();
     this.renderFeed();
@@ -789,19 +916,20 @@ class DealHubUI {
     const currentMarket = window.AMAZON_MARKETPLACES?.[this.store.currentRegion] || { name: 'United States', flag: '🇺🇸', domain: 'amazon.com' };
 
     this.heroSection.innerHTML = `
-      <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r ${hero.gradient} text-white shadow-md p-6 sm:p-8 animate-fade-in border border-white/10">
-        <!-- Background subtle glow/decorative elements -->
+      <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r ${hero.gradient} text-white shadow-md p-6 sm:p-8 border border-white/10 min-h-[212px]">
+        <!-- Subtle contrast scrim & decorative glow -->
+        <div class="absolute inset-0 bg-slate-950/30 pointer-events-none"></div>
         <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
         <div class="absolute -left-10 -top-10 w-48 h-48 bg-black/10 rounded-full blur-xl pointer-events-none"></div>
         
         <div class="relative z-10 max-w-3xl">
           <div class="flex flex-wrap items-center gap-2 mb-3">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-semibold tracking-wide">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/45 backdrop-blur-md text-xs font-semibold tracking-wide text-white">
               <span>${hero.badge}</span>
-              <span class="w-1 h-1 rounded-full bg-white/60"></span>
-              <span class="text-white/90">${hero.stats}</span>
+              <span class="w-1 h-1 rounded-full bg-white/75" aria-hidden="true"></span>
+              <span class="text-white">${hero.stats}</span>
             </span>
-            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-black/25 backdrop-blur-md text-[11px] font-medium text-white/90">
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-950/55 backdrop-blur-md text-[11px] font-medium text-white">
               <span>${currentMarket.flag} Marketplace: ${currentMarket.domain}</span>
             </span>
           </div>
@@ -810,21 +938,22 @@ class DealHubUI {
             ${seo?.title ? seo.title.split('|')[0].trim() : hero.title}
           </h1>
 
-          <p class="text-white/85 text-sm sm:text-base leading-relaxed mb-4 font-normal">
+          <p class="text-white/95 text-sm sm:text-base leading-relaxed mb-4 font-normal">
             ${seo?.description || hero.subtitle}
           </p>
 
           <!-- Quick Filter Pills -->
-          <div class="flex flex-wrap items-center gap-2 pt-1 mb-4">
-            <span class="text-xs font-medium text-white/70 mr-1 hidden sm:inline">Filter:</span>
+          <div class="flex flex-wrap items-center gap-2 pt-1 mb-4" role="group" aria-label="Filter deals">
+            <span class="text-xs font-semibold text-white mr-1 hidden sm:inline">Filter:</span>
             ${filterChips.map(chip => `
               <button 
                 type="button"
+                aria-pressed="${this.store.currentFilter === chip.id ? 'true' : 'false'}"
                 onclick="window.dealHubApp.setSubFilter('${chip.id}')"
-                class="text-xs px-3 py-1.5 rounded-lg font-medium transition-all ${
+                class="text-xs px-3 py-1.5 rounded-lg font-semibold transition-colors ${
                   this.store.currentFilter === chip.id
-                    ? 'bg-white text-slate-900 shadow font-semibold scale-105'
-                    : 'bg-white/15 hover:bg-white/25 text-white backdrop-blur-sm'
+                    ? 'bg-white text-slate-950 shadow'
+                    : 'bg-slate-950/45 hover:bg-slate-950/65 text-white border border-white/20'
                 }"
               >
                 ${chip.label}
@@ -834,46 +963,46 @@ class DealHubUI {
 
           <!-- International Technical Specs & Regional Adapters Box -->
           ${seo?.regionalAdapters ? `
-            <div class="pt-4 border-t border-white/20 grid grid-cols-1 md:grid-cols-3 gap-2.5 text-left text-xs">
-              <div class="bg-black/20 backdrop-blur-xs rounded-xl p-3 border border-white/10">
+            <div class="pt-4 border-t border-white/25 grid grid-cols-1 md:grid-cols-3 gap-2.5 text-left text-xs">
+              <div class="bg-slate-950/45 backdrop-blur-xs rounded-xl p-3 border border-white/15">
                 <div class="flex items-center gap-1 font-bold text-white mb-1">
                   <span>🇺🇸 🇨🇦 North America</span>
                 </div>
-                <p class="text-[11px] text-white/80 leading-snug">${seo.regionalAdapters.us_ca}</p>
+                <p class="text-[11px] text-white/95 leading-snug">${seo.regionalAdapters.us_ca}</p>
               </div>
-              <div class="bg-black/20 backdrop-blur-xs rounded-xl p-3 border border-white/10">
+              <div class="bg-slate-950/45 backdrop-blur-xs rounded-xl p-3 border border-white/15">
                 <div class="flex items-center gap-1 font-bold text-white mb-1">
-                  <span>🇬🇧 🇪🇺 UK & Europe</span>
+                  <span>🇬🇧 🇪🇺 UK &amp; Europe</span>
                 </div>
-                <p class="text-[11px] text-white/80 leading-snug">${seo.regionalAdapters.uk_eu}</p>
+                <p class="text-[11px] text-white/95 leading-snug">${seo.regionalAdapters.uk_eu}</p>
               </div>
-              <div class="bg-black/20 backdrop-blur-xs rounded-xl p-3 border border-white/10">
+              <div class="bg-slate-950/45 backdrop-blur-xs rounded-xl p-3 border border-white/15">
                 <div class="flex items-center gap-1 font-bold text-white mb-1">
                   <span>🌏 Global / Tier 2 (IN, PK, ME)</span>
                 </div>
-                <p class="text-[11px] text-white/80 leading-snug">${seo.regionalAdapters.tier2}</p>
+                <p class="text-[11px] text-white/95 leading-snug">${seo.regionalAdapters.tier2}</p>
               </div>
             </div>
           ` : ''}
 
           <!-- Native European Search Queries -->
           ${seo?.euKeywords ? `
-            <div class="mt-3 flex flex-wrap items-center gap-1 text-[10px] text-white/80">
-              <span class="font-bold text-white/90 mr-1">🇪🇺 Native EU Queries:</span>
-              <span class="bg-white/15 px-2 py-0.5 rounded">🇩🇪 ${seo.euKeywords.de}</span>
-              <span class="bg-white/15 px-2 py-0.5 rounded">🇫🇷 ${seo.euKeywords.fr}</span>
-              <span class="bg-white/15 px-2 py-0.5 rounded">🇮🇹 ${seo.euKeywords.it}</span>
-              <span class="bg-white/15 px-2 py-0.5 rounded">🇪🇸 ${seo.euKeywords.es}</span>
-              <span class="bg-white/15 px-2 py-0.5 rounded">🇳🇱 ${seo.euKeywords.nl}</span>
-              <span class="bg-white/15 px-2 py-0.5 rounded">🇵🇱 ${seo.euKeywords.pl}</span>
-              <span class="bg-white/15 px-2 py-0.5 rounded">🇸🇪 ${seo.euKeywords.se}</span>
+            <div class="mt-3 flex flex-wrap items-center gap-1 text-[10px] text-white">
+              <span class="font-bold text-white mr-1">🇪🇺 Native EU Queries:</span>
+              <span class="bg-slate-950/45 px-2 py-0.5 rounded">${'🇩🇪'} ${seo.euKeywords.de}</span>
+              <span class="bg-slate-950/45 px-2 py-0.5 rounded">${'🇫🇷'} ${seo.euKeywords.fr}</span>
+              <span class="bg-slate-950/45 px-2 py-0.5 rounded">${'🇮🇹'} ${seo.euKeywords.it}</span>
+              <span class="bg-slate-950/45 px-2 py-0.5 rounded">${'🇪🇸'} ${seo.euKeywords.es}</span>
+              <span class="bg-slate-950/45 px-2 py-0.5 rounded">${'🇳🇱'} ${seo.euKeywords.nl}</span>
+              <span class="bg-slate-950/45 px-2 py-0.5 rounded">${'🇵🇱'} ${seo.euKeywords.pl}</span>
+              <span class="bg-slate-950/45 px-2 py-0.5 rounded">${'🇸🇪'} ${seo.euKeywords.se}</span>
             </div>
           ` : ''}
 
           <!-- Medical Disclaimer if Health Care -->
           ${seo?.medicalDisclaimer ? `
-            <div class="mt-3 inline-flex items-center gap-1.5 bg-amber-500/25 border border-amber-300/40 rounded-lg px-3 py-1 text-xs text-amber-100">
-              <i data-lucide="alert-circle" class="w-3.5 h-3.5 flex-shrink-0"></i>
+            <div class="mt-3 inline-flex items-center gap-1.5 bg-slate-950/55 border border-amber-300/60 rounded-lg px-3 py-1 text-xs text-amber-100">
+              ${renderIcon('alert-circle', 'w-3.5 h-3.5 flex-shrink-0')}
               <span><strong>Medical Notice:</strong> ${seo.medicalDisclaimer}</span>
             </div>
           ` : ''}
@@ -881,7 +1010,6 @@ class DealHubUI {
         </div>
       </div>
     `;
-    if (window.lucide) window.lucide.createIcons();
   }
 
   updateSEOMetadata(catId) {
@@ -903,8 +1031,10 @@ class DealHubUI {
     }
 
     const canonicalEl = document.getElementById('seo-canonical');
-    const path = catId === 'all' ? '' : `${catId}/`;
-    if (canonicalEl) canonicalEl.setAttribute('href', `https://dealhubstore.vercel.app/${path}`);
+    const canonicalUrl = catId === 'all'
+      ? 'https://dealhubstore.vercel.app/'
+      : `https://dealhubstore.vercel.app/?category=${encodeURIComponent(catId)}`;
+    if (canonicalEl) canonicalEl.setAttribute('href', canonicalUrl);
 
     const keywordsEl = document.getElementById('seo-meta-keywords');
     if (keywordsEl && seo.primaryKeyword) {
@@ -971,24 +1101,28 @@ class DealHubUI {
   // -------------------------------------------------------------
   renderFeed() {
     if (!this.feedContainer) return;
+    if (this._batchTimer) {
+      clearTimeout(this._batchTimer);
+      this._batchTimer = null;
+    }
+    const token = ++this._renderToken;
     const deals = this.store.getFilteredDeals();
 
     if (this.dealsCountBadge) {
       this.dealsCountBadge.textContent = `${deals.length} deals`;
     }
 
-    this.updateStructuredData(deals, this.store.currentCategory);
-
     if (deals.length === 0) {
+      this.updateStructuredData(deals, this.store.currentCategory);
       this.feedContainer.innerHTML = `
         <div class="bg-white dark:bg-slate-800/80 rounded-2xl p-10 text-center border border-slate-200 dark:border-slate-700 shadow-sm">
-          <div class="w-16 h-16 mx-auto mb-4 bg-slate-100 dark:bg-slate-700 rounded-full flex items-center justify-center text-slate-400">
-            <i data-lucide="search-x" class="w-8 h-8"></i>
+          <div class="w-16 h-16 mx-auto mb-4 bg-slate-100 dark:bg-slate-700 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-300">
+            ${renderIcon('search-x', 'w-8 h-8')}
           </div>
           <h3 class="text-lg font-bold text-slate-800 dark:text-slate-100 mb-1">No Amazon Deals Found</h3>
-          <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto mb-5">
+          <p class="text-sm text-slate-600 dark:text-slate-300 max-w-md mx-auto mb-5">
             ${this.store.searchQuery 
-              ? `No deals match your search for "${this.store.searchQuery}". Try different keywords or clear your query.` 
+              ? `No deals match your search for "${escapeHtml(this.store.searchQuery)}". Try different keywords or clear your query.` 
               : (this.store.currentFilter === 'brand-deals'
                   ? 'No Brand Partner deals match the current category right now.'
                   : 'There are no deals matching the selected category and filter.')}
@@ -996,19 +1130,47 @@ class DealHubUI {
           <button 
             type="button" 
             onclick="window.dealHubApp.clearFilters()"
-            class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-sm transition"
+            class="inline-flex items-center gap-2 px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold rounded-lg shadow-sm transition"
           >
-            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-            Reset All Filters
+            ${renderIcon('rotate-ccw', 'w-3.5 h-3.5')}
+            <span>Reset All Filters</span>
           </button>
         </div>
       `;
-      if (window.lucide) window.lucide.createIcons();
       return;
     }
 
-    this.feedContainer.innerHTML = deals.map(deal => this.renderDealCard(deal)).join('');
-    if (window.lucide) window.lucide.createIcons();
+    const FIRST_BATCH = 4;
+    const CHUNK_SIZE = 6;
+    const initialDeals = deals.slice(0, FIRST_BATCH);
+    this.feedContainer.innerHTML = initialDeals.map((deal, i) => this.renderDealCard(deal, i === 0)).join('');
+
+    const scheduleChunks = (startIdx) => {
+      if (token !== this._renderToken) return;
+      if (startIdx >= deals.length) {
+        this._batchTimer = setTimeout(() => {
+          if (token === this._renderToken) this.updateStructuredData(deals, this.store.currentCategory);
+        }, 16);
+        return;
+      }
+      this._batchTimer = setTimeout(() => {
+        if (token !== this._renderToken || !this.feedContainer) return;
+        const slice = deals.slice(startIdx, startIdx + CHUNK_SIZE);
+        this.feedContainer.insertAdjacentHTML(
+          'beforeend',
+          slice.map(deal => this.renderDealCard(deal, false)).join('')
+        );
+        scheduleChunks(startIdx + CHUNK_SIZE);
+      }, 16);
+    };
+
+    if (deals.length > FIRST_BATCH) {
+      scheduleChunks(FIRST_BATCH);
+    } else {
+      this._batchTimer = setTimeout(() => {
+        if (token === this._renderToken) this.updateStructuredData(deals, this.store.currentCategory);
+      }, 16);
+    }
   }
 
   clearFilters() {
@@ -1025,7 +1187,7 @@ class DealHubUI {
     this.renderFeed();
   }
 
-  renderDealCard(deal) {
+  renderDealCard(deal, isPriority = false) {
     const market = window.AMAZON_MARKETPLACES?.[this.store.currentRegion] || { name: 'United States', domain: 'amazon.com', currency: '$', rate: 1.0, flag: '🇺🇸' };
     const trackingTag = deal.author?.handle?.includes('fatima') ? 'fatimasstudios-20' : 'yahyaamir786-20';
     const localizedLink = this.store.formatAffiliateLink(deal.affiliateLink, trackingTag, this.store.currentRegion);
@@ -1034,6 +1196,8 @@ class DealHubUI {
     const isPromo = deal.isPromotion === true;
     const ctaRel = isPromo ? 'nofollow sponsored noopener' : 'noopener sponsored';
     const ctaText = isPromo ? 'Check Price on Amazon (paid link)' : 'Check Price on Amazon';
+    const safeTitle = escapeHtml(deal.title);
+    const safeAuthor = escapeHtml(deal.author?.name || 'Curator');
 
     // Tag styling
     let tagBg = 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-800';
@@ -1042,7 +1206,7 @@ class DealHubUI {
     } else if (deal.tag === 'Best Value') {
       tagBg = 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800';
     } else if (deal.tag === 'Trending') {
-      tagBg = 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800';
+      tagBg = 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800';
     }
 
     // Category label
@@ -1066,25 +1230,28 @@ class DealHubUI {
               <div class="relative flex-shrink-0">
                 <img 
                   src="${deal.author?.avatar || '/Image.jpg'}" 
-                  alt="${deal.author?.name || 'Curator'}" 
+                  alt="${safeAuthor}" 
+                  width="40"
+                  height="40"
                   class="w-10 h-10 rounded-full object-cover ring-2 ring-slate-100 dark:ring-slate-700 shadow-2xs"
                   loading="lazy"
+                  decoding="async"
                   onerror="this.onerror=null; if(this.src.indexOf('public')===-1){this.src='public/Image.jpg';}else{this.src='https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80';}"
                 />
                 ${deal.author.verified ? `
-                  <span class="absolute -bottom-0.5 -right-0.5 bg-blue-500 rounded-full p-0.5 ring-1 ring-white dark:ring-slate-800" title="Verified Curator">
-                    <i data-lucide="check" class="w-2.5 h-2.5 text-white stroke-[3]"></i>
+                  <span class="absolute -bottom-0.5 -right-0.5 bg-blue-600 rounded-full p-0.5 ring-1 ring-white dark:ring-slate-800" title="Verified Curator">
+                    ${renderIcon('check', 'w-2.5 h-2.5 text-white stroke-[3]')}
                   </span>
                 ` : ''}
               </div>
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5">
-                  <span class="font-bold text-sm text-slate-900 dark:text-slate-100 truncate">${deal.author.name}</span>
+                  <span class="font-bold text-sm text-slate-900 dark:text-slate-100 truncate">${safeAuthor}</span>
                 </div>
-                <div class="flex items-center gap-1.5 text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">
-                  <span class="truncate">${deal.author.handle}</span>
-                  <span class="text-slate-300 dark:text-slate-600 text-[10px]">•</span>
-                  <span class="flex-shrink-0">${deal.timestamp}</span>
+                <div class="flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">
+                  <span class="truncate">${escapeHtml(deal.author.handle)}</span>
+                  <span class="text-slate-400 dark:text-slate-500 text-[10px]" aria-hidden="true">•</span>
+                  <span class="flex-shrink-0">${escapeHtml(deal.timestamp)}</span>
                 </div>
               </div>
             </div>
@@ -1094,11 +1261,11 @@ class DealHubUI {
               <!-- Desktop Badges (hidden on mobile, visible on sm+) -->
               <div class="hidden sm:flex items-center gap-1.5">
                 <span class="inline-flex items-center text-[11px] font-bold px-2.5 py-1 rounded-lg border shadow-2xs ${tagBg}">
-                  ${deal.tag}
+                  ${escapeHtml(deal.tag)}
                 </span>
-                <span class="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100/90 dark:bg-slate-700/80 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-600/50">
-                  <i data-lucide="tag" class="w-3 h-3 opacity-60"></i>
-                  ${catObj.name}
+                <span class="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100/90 dark:bg-slate-700/80 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-600/50">
+                  ${renderIcon('tag', 'w-3 h-3 opacity-75')}
+                  ${escapeHtml(catObj.name)}
                 </span>
               </div>
 
@@ -1107,28 +1274,35 @@ class DealHubUI {
                 <button 
                   type="button" 
                   onclick="window.dealHubApp.toggleCardMenu('${deal.id}')"
-                  class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
-                  aria-label="Options"
+                  class="p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+                  aria-label="More options for ${safeTitle}"
+                  aria-haspopup="menu"
+                  aria-expanded="false"
                 >
-                  <i data-lucide="more-horizontal" class="w-5 h-5"></i>
+                  ${renderIcon('more-horizontal', 'w-5 h-5')}
                 </button>
                 <div 
                   id="menu-${deal.id}" 
+                  role="menu"
                   class="hidden absolute right-0 mt-1 w-48 bg-white dark:bg-slate-800 rounded-xl shadow-lg border border-slate-200 dark:border-slate-700 py-1 z-30 text-xs"
                 >
                   <button 
+                    type="button"
+                    role="menuitem"
                     onclick="window.dealHubApp.copyAffiliateLink('${localizedLink}')"
                     class="w-full text-left px-3 py-2 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/70 flex items-center gap-2"
                   >
-                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                    Copy Amazon Link (${market.domain})
+                    ${renderIcon('copy', 'w-3.5 h-3.5')}
+                    <span>Copy Amazon Link (${market.domain})</span>
                   </button>
                   <button 
+                    type="button"
+                    role="menuitem"
                     onclick="window.dealHubApp.shareDealCard('${deal.id}', '${encodeURIComponent(deal.title)}')"
                     class="w-full text-left px-3 py-2 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/70 flex items-center gap-2"
                   >
-                    <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
-                    Share Deal Post
+                    ${renderIcon('share-2', 'w-3.5 h-3.5')}
+                    <span>Share Deal Post</span>
                   </button>
                 </div>
               </div>
@@ -1139,41 +1313,52 @@ class DealHubUI {
           <!-- Mobile Badges Row: Displays cleanly under author on phones with zero overlap -->
           <div class="flex sm:hidden items-center gap-1.5 mt-2.5 pt-2 border-t border-slate-100/90 dark:border-slate-700/50">
             <span class="inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded-md border shadow-2xs ${tagBg}">
-              ${deal.tag}
+              ${escapeHtml(deal.tag)}
             </span>
-            <span class="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100/90 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-600/50">
-              <i data-lucide="tag" class="w-3 h-3 opacity-60"></i>
-              ${catObj.name}
+            <span class="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100/90 dark:bg-slate-700/70 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-600/50">
+              ${renderIcon('tag', 'w-3 h-3 opacity-75')}
+              ${escapeHtml(catObj.name)}
             </span>
           </div>
         </div>
 
         <!-- REVIEW TEXT -->
         <div class="px-4 sm:px-6 pt-4 pb-3">
-          <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+          <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
             ${formattedReview}
           </p>
         </div>
 
         <!-- PRODUCT MEDIA / HERO IMAGE -->
         <div class="px-4 sm:px-6">
-          <div class="relative w-full max-w-[440px] mx-auto aspect-[4/5] flex items-center justify-center overflow-hidden rounded-lg bg-transparent product-image-container group cursor-pointer" onclick="window.dealHubApp.openLightbox('${deal.id}')">
-            <img 
-              src="${deal.imageUrl}" 
-              alt="${deal.title}" 
-              class="max-h-full max-w-full w-auto h-auto object-contain rounded-lg group-hover:scale-105 transition-transform duration-300"
-              loading="lazy"
-              onerror="if(!this.dataset.fb){this.dataset.fb='1'; const u=this.getAttribute('src'); if(u&&u.startsWith('/image/'))this.src='/public'+u;}"
-            />
+          <div class="relative w-full max-w-[440px] mx-auto aspect-[4/5] flex items-center justify-center overflow-hidden rounded-lg bg-transparent product-image-container group">
+            <button
+              type="button"
+              onclick="window.dealHubApp.openLightbox('${deal.id}')"
+              aria-label="Enlarge image for ${safeTitle}"
+              class="w-full h-full flex items-center justify-center rounded-lg cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <img 
+                src="${deal.imageUrl}" 
+                alt="${safeTitle}" 
+                width="928"
+                height="1152"
+                class="max-h-full max-w-full w-auto h-auto object-contain rounded-lg group-hover:scale-105 transition-transform duration-300"
+                loading="${isPriority ? 'eager' : 'lazy'}"
+                ${isPriority ? 'fetchpriority="high"' : ''}
+                decoding="async"
+                onerror="if(!this.dataset.fb){this.dataset.fb='1'; const u=this.getAttribute('src'); if(u&&u.startsWith('/image/'))this.src='/public'+u;}"
+              />
+            </button>
             ${isPromo ? `
               <!-- Brand Partner pill badge -->
-              <span class="absolute top-3 right-3 inline-flex items-center px-2.5 py-0.5 rounded-full bg-slate-900/80 dark:bg-slate-950/85 backdrop-blur-md text-white/95 text-[10px] font-semibold tracking-wide border border-white/15 shadow-sm pointer-events-none z-10">
+              <span class="absolute top-3 right-3 inline-flex items-center px-2.5 py-0.5 rounded-full bg-slate-900/85 dark:bg-slate-950/90 backdrop-blur-md text-white text-[10px] font-semibold tracking-wide border border-white/20 shadow-sm pointer-events-none z-10">
                 Brand Partner
               </span>
             ` : ''}
             <!-- Zoom pill badge -->
-            <div class="absolute bottom-3 right-3 bg-slate-900/75 backdrop-blur-md text-white text-[11px] font-medium px-2.5 py-1 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1.5 pointer-events-none z-10">
-              <i data-lucide="maximize-2" class="w-3 h-3"></i>
+            <div class="absolute bottom-3 right-3 bg-slate-900/80 backdrop-blur-md text-white text-[11px] font-medium px-2.5 py-1 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1.5 pointer-events-none z-10" aria-hidden="true">
+              ${renderIcon('maximize-2', 'w-3 h-3')}
               <span>Click to Zoom</span>
             </div>
           </div>
@@ -1185,37 +1370,39 @@ class DealHubUI {
             
             <!-- Left Info -->
             <div class="flex-1 min-w-0">
-              <a 
-                href="${localizedLink}" 
-                target="_blank" 
-                rel="${ctaRel}"
-                class="block text-base font-bold text-slate-900 dark:text-slate-100 hover:text-blue-600 dark:hover:text-blue-400 transition-colors line-clamp-2 mb-1.5"
-                title="${deal.title}"
-              >
-                ${deal.title}
-              </a>
+              <h3 class="mb-1.5">
+                <a 
+                  href="${localizedLink}" 
+                  target="_blank" 
+                  rel="${ctaRel}"
+                  class="block text-base font-bold text-slate-900 dark:text-slate-100 hover:text-blue-700 dark:hover:text-blue-400 transition-colors line-clamp-2"
+                  title="${safeTitle}"
+                >
+                  ${safeTitle}
+                </a>
+              </h3>
 
               <!-- Rating & Prime -->
               <div class="flex flex-wrap items-center gap-3 text-xs mb-1.5">
-                <div class="flex items-center text-amber-500 font-semibold gap-1">
-                  <div class="flex text-amber-400">
+                <div class="flex items-center font-semibold gap-1" aria-label="Rated ${ratingValue} out of 5 stars from ${reviewsCount.toLocaleString()} reviews">
+                  <div class="flex text-amber-500" aria-hidden="true">
                     ${this.renderStars(ratingValue)}
                   </div>
-                  <span class="text-slate-700 dark:text-slate-300 ml-1 font-bold">${ratingValue}</span>
-                  <span class="text-slate-400">(${reviewsCount.toLocaleString()})</span>
+                  <span class="text-slate-800 dark:text-slate-200 ml-1 font-bold">${ratingValue}</span>
+                  <span class="text-slate-600 dark:text-slate-300">(${reviewsCount.toLocaleString()})</span>
                 </div>
 
                 ${deal.prime ? `
-                  <div class="inline-flex items-center gap-1 font-bold text-blue-600 dark:text-blue-400">
-                    <i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>
+                  <div class="inline-flex items-center gap-1 font-bold text-blue-700 dark:text-blue-400">
+                    ${renderIcon('check', 'w-3.5 h-3.5 stroke-[3]')}
                     <span class="italic font-extrabold tracking-tight">prime</span>
-                    <span class="text-[10px] text-slate-500 dark:text-slate-400 font-normal">One-Day</span>
+                    <span class="text-[10px] text-slate-600 dark:text-slate-300 font-normal">One-Day</span>
                   </div>
                 ` : ''}
               </div>
 
               <!-- Deal Options Line -->
-              <p class="text-sm font-semibold text-amber-600 dark:text-amber-400">
+              <p class="text-sm font-semibold text-amber-800 dark:text-amber-300">
                 See Latest Deal &amp; Color Options
               </p>
             </div>
@@ -1229,9 +1416,9 @@ class DealHubUI {
                 class="inline-flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 active:scale-95 text-slate-950 font-extrabold text-sm rounded-xl shadow-md hover:shadow-lg transition-all duration-150 group border border-amber-400"
               >
                 <span>${ctaText}</span>
-                <i data-lucide="external-link" class="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"></i>
+                ${renderIcon('external-link', 'w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5')}
               </a>
-              <span class="text-[11px] text-center md:text-right text-slate-400 dark:text-slate-500 font-medium">
+              <span class="text-[11px] text-center md:text-right text-slate-600 dark:text-slate-300 font-medium">
                 ${market.flag} Amazon ${market.name} · Fast Prime Checkout
               </span>
             </div>
@@ -1240,28 +1427,34 @@ class DealHubUI {
         </div>
 
         <!-- INTERACTIVE FOOTER (LIKES, COMMENTS, SHARE) -->
-        <div class="px-4 sm:px-6 py-3 bg-slate-50/60 dark:bg-slate-800/40 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
+        <div class="px-4 sm:px-6 py-3 bg-slate-50/60 dark:bg-slate-800/40 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between text-xs text-slate-700 dark:text-slate-200">
           
           <div class="flex items-center gap-4">
             <!-- Like Button -->
             <button 
               type="button"
               onclick="window.dealHubApp.toggleLike('${deal.id}')"
+              aria-label="Like ${safeTitle}"
+              aria-pressed="${deal.hasLiked ? 'true' : 'false'}"
               class="flex items-center gap-1.5 py-1 px-2.5 rounded-lg hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition ${
-                deal.hasLiked ? 'text-rose-600 font-bold' : ''
+                deal.hasLiked ? 'text-rose-700 dark:text-rose-400 font-bold' : ''
               }"
             >
-              <i data-lucide="heart" class="w-4 h-4 ${deal.hasLiked ? 'fill-rose-600 heart-pop' : ''}"></i>
+              ${renderIcon('heart', `w-4 h-4 ${deal.hasLiked ? 'fill-rose-600 text-rose-600 heart-pop' : ''}`)}
               <span id="likes-count-${deal.id}">${deal.likes}</span>
             </button>
 
             <!-- Comments Toggle -->
             <button 
               type="button"
+              id="comments-btn-${deal.id}"
               onclick="window.dealHubApp.toggleComments('${deal.id}')"
+              aria-label="Toggle comments for ${safeTitle}"
+              aria-expanded="false"
+              aria-controls="comments-drawer-${deal.id}"
               class="flex items-center gap-1.5 py-1 px-2.5 rounded-lg hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition"
             >
-              <i data-lucide="message-circle" class="w-4 h-4"></i>
+              ${renderIcon('message-circle', 'w-4 h-4')}
               <span id="comments-count-${deal.id}">${deal.comments ? deal.comments.length : 0} Comments</span>
             </button>
           </div>
@@ -1271,10 +1464,11 @@ class DealHubUI {
             <button 
               type="button"
               onclick="window.dealHubApp.shareDealCard('${deal.id}', '${encodeURIComponent(deal.title)}')"
-              class="flex items-center gap-1.5 py-1 px-2.5 rounded-lg hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition text-slate-500 dark:text-slate-400 hover:text-blue-600"
+              aria-label="Share ${safeTitle}"
+              class="flex items-center gap-1.5 py-1 px-2.5 rounded-lg hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition text-slate-700 dark:text-slate-200 hover:text-blue-700 dark:hover:text-blue-400"
               title="Share deal"
             >
-              <i data-lucide="share" class="w-4 h-4"></i>
+              ${renderIcon('share', 'w-4 h-4')}
               <span class="hidden sm:inline">Share</span>
             </button>
           </div>
@@ -1288,19 +1482,22 @@ class DealHubUI {
 
           <!-- Comment Input Field -->
           <form onsubmit="window.dealHubApp.handleCommentSubmit(event, '${deal.id}')" class="flex items-center gap-2">
+            <label for="comment-input-${deal.id}" class="sr-only">Write a comment for ${safeTitle}</label>
             <input 
               type="text" 
+              name="comment"
               id="comment-input-${deal.id}"
+              aria-label="Write a comment for ${safeTitle}"
               placeholder="Write a helpful comment or ask a question..." 
-              class="flex-1 px-3.5 py-2 text-xs rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              class="flex-1 px-3.5 py-2 text-xs rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
               required
             />
             <button 
               type="submit" 
-              class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-sm transition flex items-center gap-1"
+              class="px-3.5 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold rounded-xl shadow-sm transition flex items-center gap-1"
             >
               <span>Post</span>
-              <i data-lucide="send" class="w-3 h-3"></i>
+              ${renderIcon('send', 'w-3 h-3')}
             </button>
           </form>
         </div>
@@ -1330,24 +1527,24 @@ class DealHubUI {
   formatReviewText(text) {
     if (!text) return '';
     // Format hashtags or dollar amounts
-    return text
-      .replace(/(\$\d+(\.\d{2})?)/g, '<span class="font-bold text-emerald-600 dark:text-emerald-400">$1</span>')
-      .replace(/(#[a-zA-Z0-9_-]+)/g, '<span class="text-blue-600 dark:text-blue-400 font-medium hover:underline cursor-pointer">$1</span>');
+    return escapeHtml(text)
+      .replace(/(\$\d+(\.\d{2})?)/g, '<span class="font-bold text-emerald-700 dark:text-emerald-400">$1</span>')
+      .replace(/(#[a-zA-Z0-9_-]+)/g, '<span class="text-blue-700 dark:text-blue-400 font-medium">$1</span>');
   }
 
   renderCommentsList(comments) {
     if (!comments || comments.length === 0) {
-      return `<p class="text-xs text-slate-400 dark:text-slate-500 italic">No comments yet. Be the first to share your experience!</p>`;
+      return `<p class="text-xs text-slate-600 dark:text-slate-300 italic">No comments yet. Be the first to share your experience!</p>`;
     }
     return comments.map(c => `
       <div class="flex items-start gap-2.5 text-xs">
-        <img src="${c.avatar}" class="w-6 h-6 rounded-full object-cover ring-1 ring-slate-200 dark:ring-slate-700" alt="${c.user}">
+        <img src="${c.avatar}" width="24" height="24" loading="lazy" decoding="async" class="w-6 h-6 rounded-full object-cover ring-1 ring-slate-200 dark:ring-slate-700" alt="${escapeHtml(c.user)}">
         <div class="bg-white dark:bg-slate-800 rounded-xl p-2.5 flex-1 border border-slate-200/70 dark:border-slate-700/50 shadow-2xs">
           <div class="flex items-center justify-between mb-0.5">
-            <span class="font-bold text-slate-800 dark:text-slate-200">${c.user}</span>
-            <span class="text-[10px] text-slate-400">${c.time}</span>
+            <span class="font-bold text-slate-800 dark:text-slate-200">${escapeHtml(c.user)}</span>
+            <span class="text-[10px] text-slate-600 dark:text-slate-300">${escapeHtml(c.time)}</span>
           </div>
-          <p class="text-slate-600 dark:text-slate-300 leading-normal">${c.text}</p>
+          <p class="text-slate-700 dark:text-slate-200 leading-normal">${escapeHtml(c.text)}</p>
         </div>
       </div>
     `).join('');
@@ -1369,11 +1566,14 @@ class DealHubUI {
       const btn = card.querySelector(`button[onclick*="toggleLike('${dealId}')"]`);
       const icon = btn?.querySelector('svg, i');
       if (btn) {
-        btn.classList.toggle('text-rose-600', updated.hasLiked);
+        btn.classList.toggle('text-rose-700', updated.hasLiked);
+        btn.classList.toggle('dark:text-rose-400', updated.hasLiked);
         btn.classList.toggle('font-bold', updated.hasLiked);
+        btn.setAttribute('aria-pressed', updated.hasLiked ? 'true' : 'false');
       }
       if (icon) {
         icon.classList.toggle('fill-rose-600', updated.hasLiked);
+        icon.classList.toggle('text-rose-600', updated.hasLiked);
         icon.classList.add('heart-pop');
         setTimeout(() => icon.classList.remove('heart-pop'), 400);
       }
@@ -1382,9 +1582,12 @@ class DealHubUI {
 
   toggleComments(dealId) {
     const drawer = document.getElementById(`comments-drawer-${dealId}`);
+    const btn = document.getElementById(`comments-btn-${dealId}`);
     if (drawer) {
       drawer.classList.toggle('hidden');
-      if (!drawer.classList.contains('hidden')) {
+      const isOpen = !drawer.classList.contains('hidden');
+      if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      if (isOpen) {
         document.getElementById(`comment-input-${dealId}`)?.focus();
       }
     }
@@ -1416,18 +1619,26 @@ class DealHubUI {
   toggleCardMenu(dealId) {
     const menu = document.getElementById(`menu-${dealId}`);
     if (!menu) return;
+    const triggerBtn = document.querySelector(`button[onclick*="toggleCardMenu('${dealId}')"]`);
 
     // Close any other open dropdowns
     document.querySelectorAll('[id^="menu-"]').forEach(m => {
-      if (m !== menu) m.classList.add('hidden');
+      if (m !== menu) {
+        m.classList.add('hidden');
+        const otherBtn = m.parentElement?.querySelector('button[aria-haspopup="menu"]');
+        if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
+      }
     });
 
     menu.classList.toggle('hidden');
+    const isOpen = !menu.classList.contains('hidden');
+    if (triggerBtn) triggerBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
 
     // Click outside handler
     const closeListener = (event) => {
       if (!menu.contains(event.target) && !event.target.closest(`button[onclick*="toggleCardMenu('${dealId}')"]`)) {
         menu.classList.add('hidden');
+        if (triggerBtn) triggerBtn.setAttribute('aria-expanded', 'false');
         document.removeEventListener('click', closeListener);
       }
     };
@@ -1492,15 +1703,14 @@ class DealHubUI {
     this.lightboxLink.href = localizedLink;
     this.lightboxLink.rel = isPromo ? 'nofollow sponsored noopener' : 'noopener sponsored';
     this.lightboxLink.innerHTML = isPromo
-      ? `<span>Check Price on Amazon (paid link)</span> <i data-lucide="external-link" class="w-4 h-4 ml-1"></i>`
-      : `<span>Check Price on Amazon (${market.domain})</span> <i data-lucide="external-link" class="w-4 h-4 ml-1"></i>`;
+      ? `<span>Check Price on Amazon (paid link)</span> ${renderIcon('external-link', 'w-4 h-4 ml-1')}`
+      : `<span>Check Price on Amazon (${market.domain})</span> ${renderIcon('external-link', 'w-4 h-4 ml-1')}`;
     if (this.lightboxPrice) {
       this.lightboxPrice.textContent = 'See Latest Deal & Color Options';
     }
 
     this.lightboxModal.classList.remove('hidden');
     document.body.classList.add('overflow-hidden');
-    if (window.lucide) window.lucide.createIcons();
   }
 
   closeLightbox() {
@@ -1532,6 +1742,5 @@ document.addEventListener('DOMContentLoaded', () => {
   Toast.init();
   const store = new DealStore();
   window.dealHubApp = new DealHubUI(store);
-  if (window.lucide) window.lucide.createIcons();
 });
 
